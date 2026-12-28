@@ -41,6 +41,11 @@ function nowAt(site) {
   return { src: modelById(CONFIG.pastSource).label + ' model, this hour', T: M.T[best], Tw: M.Tw[best], RH: M.RH[best], wind: M.wind[best], w: M.w[best] };
 }
 
+// the village tile's source line, with IJAY3 linked to its Weather Underground page (added when the Euro is standing in)
+function stationLink(src) {
+  var id = CONFIG.stationId, a = function (text) { return '<a class="stn" href="' + esc(CONFIG.stationPage) + '" target="_blank" rel="noopener" aria-label="' + esc(text) + ', open the station page on Weather Underground">' + esc(text) + ' ↗</a>'; };
+  return src.indexOf(id) === 0 ? a(src) : esc(src) + ' · ' + a(id);
+}
 function nowTile(site) {
   var n = nowAt(site), S = CONFIG.sites[site];
   if (!n) return '<div class="tile now-tile"><div class="k">' + S.short + '</div><div class="v">–</div></div>';
@@ -50,7 +55,7 @@ function nowTile(site) {
     '<div class="v">' + fmt(n.Tw, 0) + '°<small> wet-bulb</small></div>' +
     '<div class="nt">' + fmt(n.T, 0) + '°F air · ' + fmt(n.RH, 0) + '% RH' + (ok(n.wind) ? ' · ' + fmt(n.wind, 0) + ' mph' : '') + '</div>' +
     '<div class="status">' + SYM[cls] + ' ' + STATUS_TEXT[cls] + (windy ? ' (wind cuts it)' : '') + '</div>' +
-    '<div class="nt muted">' + esc(n.src) + '</div></div>';
+    '<div class="nt muted">' + (site === 'village' ? stationLink(n.src) : esc(n.src)) + '</div></div>';
 }
 
 // a horizontal gauge: 0 .. max, the target band shaded, a pond line at ~108 h, and the hours as a filled bar

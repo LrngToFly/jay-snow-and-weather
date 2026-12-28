@@ -15,6 +15,7 @@ var CONFIG = {
 
   // ------------------------------------------------------------------ station (village history)
   stationId: 'IJAY3',
+  stationPage: 'https://www.wunderground.com/dashboard/pws/IJAY3',   // opened by the small IJAY3 links
   // Written every hour by the GitHub Action (.github/workflows/ijay3.yml) to the repo's "data" branch.
   // The page reads it from there, so no API key is ever in the page.
   stationUrl: 'https://raw.githubusercontent.com/LrngToFly/jay-snow-and-weather/data/ijay3.json',

@@ -63,6 +63,8 @@ p { margin: 8px 0 0; }
 .tile .v { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.15; }
 .tile .v small { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
 .tile .nt { font-size: 12px; }
+/* quiet link; the padding makes it easier to tap without moving anything */
+.stn { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; padding: 10px 6px; margin: -10px -6px; }
 .tile .status { font-size: 12.5px; font-weight: 600; margin: 3px 0 1px; display: flex; align-items: center; gap: 5px; }
 .st-full { border-left-color: var(--good); }
 .st-part { border-left-color: var(--mid); }
