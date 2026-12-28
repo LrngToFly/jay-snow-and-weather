@@ -38,7 +38,7 @@ The page never holds the Weather Underground key. A GitHub Action ([`.github/wor
 
 1. Copy your key from https://www.wunderground.com/member/api-keys.
 2. Repository **Settings → Secrets and variables → Actions → New repository secret**: name `WU_API_KEY`, paste the key. (Or in Terminal: `gh secret set WU_API_KEY --repo LrngToFly/jay-snow-and-weather`, then paste.)
-3. **Actions → Save IJAY3 readings → Run workflow** to fill it right away. After that it runs on its own each hour.
+3. **Actions → Save IJAY3 readings → Run workflow** to fill it right away. After that it runs on its own about every hour: each run waits 57 minutes, then starts the next. The wait is the timer on the `hourly` environment (**Settings → Environments → hourly**), which a copy of this repo needs to create. GitHub's own schedule, which often skips hours, is the backup.
 
 Until then, the village's past 7 days use the Euro, and the page says so.
 

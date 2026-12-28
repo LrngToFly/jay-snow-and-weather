@@ -1,23 +1,27 @@
 # Saves IJAY3's hourly readings every hour to the "data" branch, which the app reads.
 # Needs one repository secret: WU_API_KEY (Settings > Secrets and variables > Actions > New repository secret).
+# GitHub's schedule alone runs only every 4 to 10 hours, so each run also starts the next one: the "next" job waits
+# in the "hourly" environment (Settings > Environments > hourly > Wait timer, 57 minutes; no machine runs while it
+# waits), then starts a new run. The schedule is the backup that restarts the chain if it ever breaks.
+# To stop it: Actions > Save IJAY3 readings > ... > Disable workflow.
 # The data branch is rewritten as a single commit each time, so it stays small and main's history stays clean.
 name: Save IJAY3 readings
 
 on:
   schedule:
-    - cron: '17 * * * *'   # every hour at :17 (GitHub may run it a few minutes late)
+    - cron: '17 * * * *'   # asks for every hour at :17; GitHub often skips most of these
   workflow_dispatch:        # "Run workflow" button on the Actions tab
 
 permissions:
   contents: write
 
-concurrency:
-  group: ijay3
-  cancel-in-progress: false
-
 jobs:
   save:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:            # one save at a time
+      group: ijay3-save
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
@@ -42,3 +46,25 @@ jobs:
           git add ijay3.json ijay3-archive.json
           git commit -q -m "IJAY3 readings $(date -u +'%Y-%m-%d %H:%M') UTC"
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
+
+  next:
+    needs: save
+    if: ${{ !cancelled() }}   # keep going after a failed save (the station may be back next hour)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: hourly       # its wait timer is the hour between runs
+    permissions:
+      actions: write
+    steps:
+      - name: Start the next run, unless a newer one has already taken over
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          newest=$(gh run list --workflow ijay3.yml --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ "$newest" = "${{ github.run_id }}" ]; then
+            gh workflow run ijay3.yml --ref main
+            echo "Started the next run"
+          else
+            echo "Run $newest is newer and carries on; nothing to do"
+          fi
